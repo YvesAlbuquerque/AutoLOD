@@ -475,8 +475,8 @@ namespace Unity.AutoLOD
             lodGroup.ForceLOD(0);
             lodGroup.SetLODs(lods.ToArray());
             lodGroup.RecalculateBounds();
-            lodGroup.fadeMode = autoLODSettingsData.FadeMode;
-            lodGroup.animateCrossFading = autoLODSettingsData.AnimateCrossFading;
+            lodGroup.fadeMode = lodData.importSettings.fadeMode;
+            lodGroup.animateCrossFading = lodData.importSettings.animateCrossFading;
             lodGroup.ForceLOD(-1);
 
             SyncImporterLODLevels(importerRef, importerLODLevels, lods);
