@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - LOD fade mode support (None, CrossFade, SpeedTree) to reduce popping artifacts during LOD transitions
 - Animate cross-fading toggle for smooth automated LOD blending
 - `LODGroupHelper.InvalidateCache()` method for manual cache refresh after external LODGroup changes
-- Fade mode settings exposed in Preferences UI, per-model LODData overrides, and LODData inspector
+- Fade mode settings exposed in Preferences UI and per-model LODData override inspector
+- Distance-based (non-animated) CrossFade defaults generated LOD transition widths to 0.1 (10% of the LOD range), preserving existing valid positive widths. Applies to positive thresholds, including fade to culling, not zero-threshold HLODs. None, animated CrossFade and SpeedTree widths remain unchanged.
 
 ### Fixed
 - Consistent `ForceLOD(0)/ForceLOD(-1)` initialization pattern in `ModelImporterLODGenerator.CreateLODGroup`

@@ -192,7 +192,8 @@ namespace Unity.AutoLOD
             }
 
             lod.renderers = hlodRoot.GetComponentsInChildren<Renderer>(false);
-            lodGroup.SetLODs(new LOD[] { lod });
+            lodGroup.SetLODs(LODGroupExtensions.WithGeneratedFadeWidths(new LOD[] { lod },
+                AutoLODSettingsData.Instance.FadeMode, AutoLODSettingsData.Instance.AnimateCrossFading));
             lodGroup.fadeMode = AutoLODSettingsData.Instance.FadeMode;
             lodGroup.animateCrossFading = AutoLODSettingsData.Instance.AnimateCrossFading;
 
@@ -270,7 +271,8 @@ namespace Unity.AutoLOD
                 }
 
                 lodGroup.ForceLOD(0);
-                lodGroup.SetLODs(lods.ToArray());
+                lodGroup.SetLODs(LODGroupExtensions.WithGeneratedFadeWidths(lods.ToArray(),
+                    AutoLODSettingsData.Instance.FadeMode, AutoLODSettingsData.Instance.AnimateCrossFading));
                 lodGroup.RecalculateBounds();
                 lodGroup.fadeMode = AutoLODSettingsData.Instance.FadeMode;
                 lodGroup.animateCrossFading = AutoLODSettingsData.Instance.AnimateCrossFading;

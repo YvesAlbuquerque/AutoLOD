@@ -52,6 +52,20 @@ namespace Unity.AutoLOD
                 var rootName = EditorGUILayout.TextField("Parent Name", rootNameProperty.stringValue);
                 if (EditorGUI.EndChangeCheck())
                     rootNameProperty.stringValue = rootName;
+
+                var fadeModeProperty = property.FindPropertyRelative("fadeMode");
+                EditorGUILayout.PropertyField(fadeModeProperty, new GUIContent("LOD Fade Mode",
+                    "Choose hard cuts, CrossFade blending, or SpeedTree LOD transitions."));
+
+                if (fadeModeProperty.hasMultipleDifferentValues ||
+                    (LODFadeMode)fadeModeProperty.enumValueIndex != LODFadeMode.None)
+                {
+                    EditorGUI.indentLevel++;
+                    EditorGUILayout.PropertyField(property.FindPropertyRelative("animateCrossFading"),
+                        new GUIContent("Animate Cross-Fading",
+                            "Animate the blend over time. Non-animated CrossFade uses a spatial transition band."));
+                    EditorGUI.indentLevel--;
+                }
                 
             }
 

@@ -4,6 +4,36 @@ namespace Unity.AutoLOD
 {
     public static class LODGroupExtensions
     {
+        // Unity uses the per-LOD width for distance-based CrossFade when
+        // animated cross-fading is disabled. Supply a small normalized band
+        // only to newly generated levels that have a positive transition.
+        const float DefaultGeneratedFadeWidth = 0.1f;
+
+        internal static LOD[] WithGeneratedFadeWidths(LOD[] lods, LODFadeMode fadeMode, bool animateCrossFading)
+        {
+            if (fadeMode != LODFadeMode.CrossFade || animateCrossFading)
+                return lods;
+
+            for (var i = 0; i < lods.Length; i++)
+            {
+                var lod = lods[i];
+                // A positive last-level threshold is a fade to culling.
+                // The zero-threshold HLOD/no-cull case needs no fade band.
+                if (!(lod.screenRelativeTransitionHeight > 0f))
+                    continue;
+
+                // Retain an explicitly authored valid positive width, e.g.
+                // when an existing first HLOD is reused during generation.
+                if (lod.fadeTransitionWidth > 0f && lod.fadeTransitionWidth <= 1f)
+                    continue;
+
+                lod.fadeTransitionWidth = DefaultGeneratedFadeWidth;
+                lods[i] = lod;
+            }
+
+            return lods;
+        }
+
         public static void SetEnabled(this LODGroup lodGroup, bool enabled)
         {
             if (lodGroup.enabled != enabled)
