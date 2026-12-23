@@ -23,6 +23,7 @@ namespace Unity.AutoLOD
 
         IEnumerator GenerateAfterDependencies(List<JobHandle> jobDependencies);
         JobHandle Generate();
+        void GenerateAndApplyNow();
     }
 
     struct MeshGenerateLODJob<TSimplifier> : IMeshGenerateLODJob
@@ -80,6 +81,39 @@ namespace Unity.AutoLOD
             }
 
             Generate();
+        }
+
+        // Explicit main-thread path. No Editor coroutine may still own these buffers.
+        // Legacy Generate() and dependency scheduler retain their original contract.
+        public void GenerateAndApplyNow()
+        {
+            var job = default(T);
+            var inputMesh = InputMesh;
+            var input = default(WorkingMesh);
+            var output = default(WorkingMesh);
+            try
+            {
+                var bindposes = inputMesh.bindposes;
+                input = new WorkingMesh(Allocator.Persistent, inputMesh.vertexCount, inputMesh.GetTriangleCount(), inputMesh.subMeshCount, bindposes.Length);
+                inputMesh.ApplyToWorkingMesh(ref input, bindposes);
+                output = new WorkingMesh(Allocator.Persistent, inputMesh.vertexCount,
+                    inputMesh.GetTriangleCount(), inputMesh.subMeshCount, inputMesh.blendShapeCount);
+                output.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                job.InputMesh = input;
+                job.OutputMesh = output;
+                job.Quality = Quality;
+                var handle = job.Schedule();
+                handle.Complete();
+                var final = job.OutputMesh;
+                final.name = OutputMesh.name;
+                final.ApplyToMesh(OutputMesh);
+                OutputMesh.RecalculateBounds();
+            }
+            finally
+            {
+                try { output.Dispose(); }
+                finally { input.Dispose(); }
+            }
         }
 
         public JobHandle Generate()

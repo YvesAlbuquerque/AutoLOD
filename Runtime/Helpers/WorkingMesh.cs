@@ -475,20 +475,28 @@ namespace Unity.AutoLOD
 
         public WorkingMesh(Allocator allocator, int maxVertices, int maxTriangles, int maxSubmeshes, int maxBindposes) : this()
         {
-            m_Counts = new NativeArray<int>(Enum.GetValues(typeof(Channel)).Length, allocator);
-            m_Vertices = new NativeArray<Vector3>(maxVertices, allocator);
-            m_Normals = new NativeArray<Vector3>(maxVertices, allocator);
-            m_Tangents = new NativeArray<Vector4>(maxVertices, allocator);
-            m_UV = new NativeArray<Vector2>(maxVertices, allocator);
-            m_UV2 = new NativeArray<Vector2>(maxVertices, allocator);
-            m_UV3 = new NativeArray<Vector2>(maxVertices, allocator);
-            m_UV4 = new NativeArray<Vector2>(maxVertices, allocator);
-            m_Colors = new NativeArray<Color>(maxVertices, allocator);
-            m_BoneWeights = new NativeArray<BoneWeight>(maxVertices, allocator);
-            m_Bindposes = new NativeArray<Matrix4x4>(maxBindposes, allocator);
-            m_Name = new NativeArray<byte>(k_MaxNameSize, allocator);
-            m_SubmeshOffset = new NativeArray<int>(maxSubmeshes, allocator);
-            m_Triangles = new NativeArray<int>(maxTriangles, allocator);
+            try
+            {
+                m_Counts = new NativeArray<int>(Enum.GetValues(typeof(Channel)).Length, allocator);
+                m_Vertices = new NativeArray<Vector3>(maxVertices, allocator);
+                m_Normals = new NativeArray<Vector3>(maxVertices, allocator);
+                m_Tangents = new NativeArray<Vector4>(maxVertices, allocator);
+                m_UV = new NativeArray<Vector2>(maxVertices, allocator);
+                m_UV2 = new NativeArray<Vector2>(maxVertices, allocator);
+                m_UV3 = new NativeArray<Vector2>(maxVertices, allocator);
+                m_UV4 = new NativeArray<Vector2>(maxVertices, allocator);
+                m_Colors = new NativeArray<Color>(maxVertices, allocator);
+                m_BoneWeights = new NativeArray<BoneWeight>(maxVertices, allocator);
+                m_Bindposes = new NativeArray<Matrix4x4>(maxBindposes, allocator);
+                m_Name = new NativeArray<byte>(k_MaxNameSize, allocator);
+                m_SubmeshOffset = new NativeArray<int>(maxSubmeshes, allocator);
+                m_Triangles = new NativeArray<int>(maxTriangles, allocator);
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
         }
 
         public void Dispose()
