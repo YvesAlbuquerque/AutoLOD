@@ -18,7 +18,7 @@ using UnityObject = UnityEngine.Object;
 namespace Unity.AutoLOD
 {
     [InitializeOnLoad]
-    class AutoLOD
+    partial class AutoLOD
     {
         static AutoLODSettingsData autoLODSettingsData => AutoLODSettingsData.Instance;
 
@@ -33,7 +33,9 @@ namespace Unity.AutoLOD
         }
         
         #region GenerateLOD
-        static public void GenerateLODs(GameObject go)
+        static public void GenerateLODs(GameObject go) => GenerateLODsCore(go, null);
+
+        static void GenerateLODsCore(GameObject go, List<Mesh> durableMeshes)
         {
             // A NOP to make sure we have an instance before launching into threads that may need to execute on the main thread
             MonoBehaviourHelper.ExecuteOnMainThread(() => {});
@@ -52,7 +54,7 @@ namespace Unity.AutoLOD
                 lod0.screenRelativeTransitionHeight = 0.5f;
                 lods[0] = lod0;
 
-                var meshes = new List<Mesh>();
+                var meshes = durableMeshes ?? new List<Mesh>();
 
                 for (int l = 1; l <= autoLODSettingsData.MaxLOD; l++)
                 {
@@ -102,7 +104,12 @@ namespace Unity.AutoLOD
                         meshLOD.InputMesh = sharedMesh;
                         meshLOD.OutputMesh = simplifiedMesh;
                         meshLOD.Quality = Mathf.Pow(0.5f, l);
-                        meshLOD.Generate();
+                        if (durableMeshes != null)
+                        {
+                            meshLOD.GenerateAndApplyNow();
+                            ValidateDurableMesh(simplifiedMesh);
+                        }
+                        else meshLOD.Generate();
                     }
 
                     var lod = lods[l];
@@ -120,7 +127,7 @@ namespace Unity.AutoLOD
                 lodGroup.ForceLOD(-1);
 
                 var prefab = PrefabUtility.GetCorrespondingObjectFromSource(go);
-                if (prefab)
+                if (prefab && durableMeshes == null)
                 {
                     var lodsAssetPath = GetLODAssetPath(prefab);
                     if (File.Exists(lodsAssetPath))
