@@ -83,7 +83,8 @@ namespace Unity.AutoLOD
             }
             get
             {
-                var type = Type.GetType(EditorPrefs.GetString(AutoLODConst.k_DefaultMeshSimplifier, AutoLODConst.k_DefaultMeshSimplifierDefault));
+                var typeName = EditorPrefs.GetString(AutoLODConst.k_DefaultMeshSimplifier, AutoLODConst.k_DefaultMeshSimplifierDefault);
+                var type = string.IsNullOrEmpty(typeName) ? null : Type.GetType(typeName);
                 
                 if (type == null || !typeof(IMeshSimplifier).IsAssignableFrom(type))
                     type = Type.GetType(AutoLODConst.k_DefaultMeshSimplifierDefault);
@@ -248,7 +249,8 @@ namespace Unity.AutoLOD
             }
             get
             {
-                var type = Type.GetType(EditorPrefs.GetString(AutoLODConst.k_DefaultBatcher, null));
+                var typeName = EditorPrefs.GetString(AutoLODConst.k_DefaultBatcher, null);
+                var type = string.IsNullOrEmpty(typeName) ? null : Type.GetType(typeName);
                 if (type == null && Batchers.Count > 0)
                     type = Type.GetType(Batchers[0].AssemblyQualifiedName);
                 return type;

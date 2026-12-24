@@ -174,7 +174,8 @@ namespace Unity.AutoLOD
         /// <param name="preprocessMeshes">The set of meshes to preprocess.</param>
         void ProcessInitialLOD(MeshFilter[] originalMeshFilters, LODImportSettings importSettings, uint polyCount, List<IMeshLOD> meshLODs, HashSet<int> preprocessMeshes)
         {
-            var simplifierType = Type.GetType(importSettings.meshSimplifier) ?? autoLODSettingsData.MeshSimplifierType;
+            var simplifierType = (string.IsNullOrEmpty(importSettings.meshSimplifier) ? null : Type.GetType(importSettings.meshSimplifier))
+                ?? autoLODSettingsData.MeshSimplifierType;
             foreach (var mf in originalMeshFilters)
             {
                 var inputMesh = mf.sharedMesh;

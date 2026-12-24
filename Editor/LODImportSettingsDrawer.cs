@@ -78,15 +78,28 @@ namespace Unity.AutoLOD
 
         void PropertyTypeField<T>(SerializedProperty property)
         {
-            var implementations = ObjectUtils.GetImplementationsOfInterface(typeof(T)).ToList();
-            var type = Type.GetType(property.stringValue);
+            var implementations = ObjectUtils.GetImplementationsOfInterface(typeof(T))
+                .Where(t => t != null && !string.IsNullOrEmpty(t.AssemblyQualifiedName)).ToList();
+            var type = string.IsNullOrEmpty(property.stringValue) ? null : Type.GetType(property.stringValue);
             if (type == null && implementations.Count > 0)
-                type = Type.GetType(implementations[0].AssemblyQualifiedName);
+                type = implementations[0]; // Display fallback only; never persist without an explicit selection.
+
+            var index = type == null ? -1 : implementations.IndexOf(type);
+            if (implementations.Count == 0 || index < 0)
+            {
+                using (new EditorGUI.DisabledScope(true))
+                    EditorGUILayout.TextField(property.displayName, "No available provider");
+                return;
+            }
 
             var displayedOptions = implementations.Select(t => t.Name).ToArray();
+            var previousMixed = EditorGUI.showMixedValue;
+            EditorGUI.showMixedValue = property.hasMultipleDifferentValues;
             EditorGUI.BeginChangeCheck();
-            var selected = EditorGUILayout.Popup(property.displayName, Array.IndexOf(displayedOptions, type.Name), displayedOptions);
-            if (EditorGUI.EndChangeCheck())
+            var selected = EditorGUILayout.Popup(property.displayName, index, displayedOptions);
+            var changed = EditorGUI.EndChangeCheck();
+            EditorGUI.showMixedValue = previousMixed;
+            if (changed && selected >= 0 && selected < implementations.Count)
                 property.stringValue = implementations[selected].AssemblyQualifiedName;
         }
     }

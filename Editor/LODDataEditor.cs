@@ -29,14 +29,23 @@ namespace Unity.AutoLOD
             serializedObject.Update();
 
             EditorGUI.BeginChangeCheck();
-            var settingsOverridden = m_OverrideDefaults.boolValue;
+            // Mixed overrides are ambiguous: do not overwrite already-authored settings
+            // on some targets while initializing the others. Edit those individually.
+            var mixedOverrides = m_OverrideDefaults.hasMultipleDifferentValues;
+            var wasOverridden = m_OverrideDefaults.boolValue;
+            EditorGUI.BeginDisabledGroup(mixedOverrides);
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.PropertyField(m_OverrideDefaults, new GUIContent("Override Defaults"));
-            if (EditorGUI.EndChangeCheck() && settingsOverridden)
+            var overrideChanged = EditorGUI.EndChangeCheck();
+            EditorGUI.EndDisabledGroup();
+            var settingsOverridden = !mixedOverrides && m_OverrideDefaults.boolValue;
+            if (mixedOverrides)
+                EditorGUILayout.HelpBox("Selected models have different override states. Edit individually.", MessageType.Info);
+            if (overrideChanged && !wasOverridden && settingsOverridden)
             {
-                m_ImportSettings.FindPropertyRelative("generateOnImport").boolValue = true;
-                m_ImportSettings.FindPropertyRelative("meshSimplifier").stringValue = autoLODSettingsData.MeshSimplifierType.AssemblyQualifiedName;
-                m_ImportSettings.FindPropertyRelative("batcher").stringValue = autoLODSettingsData.BatcherType.AssemblyQualifiedName;
+                m_ImportSettings.FindPropertyRelative("generateOnImport").boolValue = autoLODSettingsData.GenerateOnImport;
+                m_ImportSettings.FindPropertyRelative("meshSimplifier").stringValue = autoLODSettingsData.MeshSimplifierType?.AssemblyQualifiedName ?? string.Empty;
+                m_ImportSettings.FindPropertyRelative("batcher").stringValue = autoLODSettingsData.BatcherType?.AssemblyQualifiedName ?? string.Empty;
                 m_ImportSettings.FindPropertyRelative("maxLODGenerated").intValue = autoLODSettingsData.MaxLOD;
                 m_ImportSettings.FindPropertyRelative("initialLODMaxPolyCount").intValue = autoLODSettingsData.InitialLODMaxPolyCount;
                 m_ImportSettings.FindPropertyRelative("hierarchyType").enumValueIndex = (int)autoLODSettingsData.HierarchyType;
