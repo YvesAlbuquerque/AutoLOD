@@ -32,6 +32,8 @@ namespace Unity.AutoLOD
         [SerializeField] private bool showVolumeBounds = false;
         [SerializeField] private int maxLOD = AutoLODConst.k_DefaultMaxLOD;
         [SerializeField] private bool useSameMaterialForLODs = false;
+        [SerializeField] private LODFadeMode fadeMode = LODFadeMode.None;
+        [SerializeField] private bool animateCrossFading = false;
         
         [SerializeField] private List<Type> meshSimplifiers;
         [SerializeField] private List<Type> batchers;
@@ -81,7 +83,8 @@ namespace Unity.AutoLOD
             }
             get
             {
-                var type = Type.GetType(EditorPrefs.GetString(AutoLODConst.k_DefaultMeshSimplifier, AutoLODConst.k_DefaultMeshSimplifierDefault));
+                var typeName = EditorPrefs.GetString(AutoLODConst.k_DefaultMeshSimplifier, AutoLODConst.k_DefaultMeshSimplifierDefault);
+                var type = string.IsNullOrEmpty(typeName) ? null : Type.GetType(typeName);
                 
                 if (type == null || !typeof(IMeshSimplifier).IsAssignableFrom(type))
                     type = Type.GetType(AutoLODConst.k_DefaultMeshSimplifierDefault);
@@ -246,7 +249,8 @@ namespace Unity.AutoLOD
             }
             get
             {
-                var type = Type.GetType(EditorPrefs.GetString(AutoLODConst.k_DefaultBatcher, null));
+                var typeName = EditorPrefs.GetString(AutoLODConst.k_DefaultBatcher, null);
+                var type = string.IsNullOrEmpty(typeName) ? null : Type.GetType(typeName);
                 if (type == null && Batchers.Count > 0)
                     type = Type.GetType(Batchers[0].AssemblyQualifiedName);
                 return type;
@@ -365,6 +369,26 @@ namespace Unity.AutoLOD
             set
             {
                 useSameMaterialForLODs = value;
+                OnSettingsUpdated?.Invoke();
+            }
+        }
+
+        public LODFadeMode FadeMode
+        {
+            get => fadeMode;
+            set
+            {
+                fadeMode = value;
+                OnSettingsUpdated?.Invoke();
+            }
+        }
+
+        public bool AnimateCrossFading
+        {
+            get => animateCrossFading;
+            set
+            {
+                animateCrossFading = value;
                 OnSettingsUpdated?.Invoke();
             }
         }

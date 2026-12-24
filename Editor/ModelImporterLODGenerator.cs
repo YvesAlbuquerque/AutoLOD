@@ -174,7 +174,8 @@ namespace Unity.AutoLOD
         /// <param name="preprocessMeshes">The set of meshes to preprocess.</param>
         void ProcessInitialLOD(MeshFilter[] originalMeshFilters, LODImportSettings importSettings, uint polyCount, List<IMeshLOD> meshLODs, HashSet<int> preprocessMeshes)
         {
-            var simplifierType = Type.GetType(importSettings.meshSimplifier) ?? autoLODSettingsData.MeshSimplifierType;
+            var simplifierType = (string.IsNullOrEmpty(importSettings.meshSimplifier) ? null : Type.GetType(importSettings.meshSimplifier))
+                ?? autoLODSettingsData.MeshSimplifierType;
             foreach (var mf in originalMeshFilters)
             {
                 var inputMesh = mf.sharedMesh;
@@ -464,12 +465,21 @@ namespace Unity.AutoLOD
 
             for (int i = 0; i <= maxLODFound; i++)
             {
-                var lod = new LOD { renderers = lodData[i], screenRelativeTransitionHeight = GetScreenPercentage(i, maxLODFound, importerLODLevels) };
+                var renderers = lodData[i];
+                if (renderers != null)
+                    renderers = renderers.Where(r => r != null).ToArray();
+
+                var lod = new LOD { renderers = renderers ?? Array.Empty<Renderer>(), screenRelativeTransitionHeight = GetScreenPercentage(i, maxLODFound, importerLODLevels) };
                 lods.Add(lod);
             }
 
-            lodGroup.SetLODs(lods.ToArray());
+            lodGroup.ForceLOD(0);
+            lodGroup.SetLODs(LODGroupExtensions.WithGeneratedFadeWidths(lods.ToArray(),
+                lodData.importSettings.fadeMode, lodData.importSettings.animateCrossFading));
             lodGroup.RecalculateBounds();
+            lodGroup.fadeMode = lodData.importSettings.fadeMode;
+            lodGroup.animateCrossFading = lodData.importSettings.animateCrossFading;
+            lodGroup.ForceLOD(-1);
 
             SyncImporterLODLevels(importerRef, importerLODLevels, lods);
 
@@ -610,6 +620,8 @@ namespace Unity.AutoLOD
                 importSettings.initialLODMaxPolyCount = autoLODSettingsData.InitialLODMaxPolyCount;
                 importSettings.hierarchyType = autoLODSettingsData.HierarchyType;
                 importSettings.parentName = autoLODSettingsData.ParentName;
+                importSettings.fadeMode = autoLODSettingsData.FadeMode;
+                importSettings.animateCrossFading = autoLODSettingsData.AnimateCrossFading;
             }
 
             return lodData;
